@@ -12,7 +12,73 @@
   var _lastStorageData = null;
   var _lastSummary = null;
 
+  function isMirrorSite() {
+    var h = window.location.hostname;
+    return h === 'osu.ppy.sb' || h === 'osu.ri.mk';
+  }
+  // 缓存 __NUXT_DATA__ 解析结果：它是静态 script 标签，页面生命周期内不变（当前难度由 URL ?beatmap= 决定，不在此数据内）。
+  // 若不缓存，getBeatmapId/getBeatmapKey 每次调用（500ms 轮询 + MutationObserver 频繁触发）都会重复 JSON.parse 大数组，造成卡顿。
+  var _mirrorNuxtCache = null;
+  // 解析 Nuxt 3 hydratable 格式 __NUXT_DATA__（扁平数组，字段值为索引引用）
+  function parseNuxtBeatmapset() {
+    if (_mirrorNuxtCache) return _mirrorNuxtCache;
+    var el = document.getElementById('__NUXT_DATA__');
+    if (!el) return null;
+    var data;
+    try { data = JSON.parse(el.textContent); } catch (e) { return null; }
+    if (!Array.isArray(data) || data.length < 5) return null;
+    var set = data[4];
+    if (!set || typeof set !== 'object' || set.beatmaps == null || set.id == null) return null;
+    var sid = data[set.id];
+    var idxArr = data[set.beatmaps];
+    if (!Array.isArray(idxArr)) return null;
+    var beatmaps = [];
+    for (var i = 0; i < idxArr.length; i++) {
+      var b = data[idxArr[i]];
+      if (!b || typeof b !== 'object') continue;
+      beatmaps.push({
+        id: b.id != null ? String(data[b.id]) : null,
+        md5: b.md5 != null ? String(data[b.md5]) : null,
+        version: b.version != null ? String(data[b.version]) : null
+      });
+    }
+    var result = { sid: String(sid), beatmaps: beatmaps };
+    _mirrorNuxtCache = result; // 只缓存解析成功的结果；失败返回 null 下次重试
+    return result;
+  }
+  // DOM 回退：NUXT_DATA 缺失/解析失败时用；注意此路径拿不到 md5，?beatmap 参数会被忽略（console.warn 提示）
+  function parseMirrorFromDom() {
+    var sid = (window.location.pathname.match(/\/beatmapset\/(\d+)/) || [])[1] || null;
+    var bid = null;
+    var dts = document.querySelectorAll('.striped dt');
+    for (var i = 0; i < dts.length; i++) {
+      var label = (dts[i].textContent || '').trim();
+      if (label === 'Beatmap ID' || label === '谱面 ID') {
+        var m = (dts[i].nextElementSibling ? dts[i].nextElementSibling.textContent : '').match(/\d+/);
+        if (m) bid = m[0];
+        break;
+      }
+    }
+    return { sid: sid, bid: bid };
+  }
+  function getMirrorBeatmap() {
+    var nuxt = parseNuxtBeatmapset();
+    if (nuxt && nuxt.beatmaps.length) {
+      var q = new URLSearchParams(window.location.search).get('beatmap');
+      var bm = null;
+      if (q) {
+        bm = nuxt.beatmaps.filter(function (x) { return x.md5 === q || x.id === q; })[0] || null;
+      }
+      if (!bm) bm = nuxt.beatmaps[0];
+      return { sid: nuxt.sid, bid: bm.id, md5: bm.md5 };
+    }
+    var dom = parseMirrorFromDom();
+    if (dom.bid && dom.sid) console.warn('[SunnyRework] NUXT_DATA 解析失败，回退 DOM；?beatmap 参数被忽略，显示第一张/页面当前难度的 bid。');
+    return { sid: dom.sid, bid: dom.bid, md5: null };
+  }
+
   function getBeatmapId() {
+    if (isMirrorSite()) { var m = getMirrorBeatmap(); return m && m.bid ? m.bid : null; }
     var url = window.location.href;
     var bMatch = url.match(/osu\.ppy\.sh\/b\/(\d+)/);
     if (bMatch) return bMatch[1];
@@ -25,6 +91,7 @@
 
   // 防重标识：包含 mode，使 #mania/x ↔ #osu/x 切换也能触发重算
   function getBeatmapKey() {
+    if (isMirrorSite()) { var m = getMirrorBeatmap(); return m && m.bid ? 'mirror:' + (m.sid || '') + ':' + m.bid : null; }
     var url = window.location.href;
     var bMatch = url.match(/osu\.ppy\.sh\/b\/(\d+)/);
     if (bMatch) return 'b:' + bMatch[1];
@@ -167,7 +234,26 @@
     return resp.text();
   }
 
+  async function fetchText(url) {
+    var resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return resp.text();
+  }
+
+  // 镜像页下载链:官方裸 .osu → catboy.best 裸 .osu;都失败抛明确错误(无 .osz 兜底,按用户要求)
+  async function fetchOsuFileMirror(bid) {
+    var errors = [];
+    try { return await fetchText('https://osu.ppy.sh/osu/' + bid); } catch (e) { errors.push('osu.ppy.sh: ' + e.message); }
+    try { return await fetchText('https://catboy.best/osu/' + bid); } catch (e) { errors.push('catboy.best: ' + e.message); }
+    throw new Error('无法下载 .osu(bid=' + bid + '): ' + errors.join(' | '));
+  }
+
   function getMapTitle() {
+    if (isMirrorSite()) {
+      var t = document.querySelector('span.z-10.text-2xl.font-bold');
+      if (t) return t.textContent.trim();
+      return '';
+    }
     var el = document.querySelector('.beatmapset-header__details-text--title .beatmapset-header__details-text-link');
     if (el) return el.textContent.trim();
     el = document.querySelector('.beatmapset-header__details-text--title');
@@ -178,6 +264,11 @@
   }
 
   function getDifficultyName() {
+    if (isMirrorSite()) {
+      var tab = document.querySelector('div.tab.tab-active');
+      if (tab) return tab.textContent.trim();
+      return '';
+    }
     var el = document.querySelector('.beatmapset-header__diff-name');
     if (el) {
       var t = '';
@@ -197,6 +288,11 @@
   }
 
   function getArtist() {
+    if (isMirrorSite()) {
+      var a = document.querySelector('span.text-xl.font-semibold');
+      if (a) return a.textContent.trim();
+      return '';
+    }
     var el = document.querySelector('.beatmapset-header__details-text--artist');
     if (el) {
       var artist = '';
@@ -211,6 +307,17 @@
   }
 
   function getMapper() {
+    if (isMirrorSite()) {
+      var dts = document.querySelectorAll('.striped dt');
+      for (var i = 0; i < dts.length; i++) {
+        var label = (dts[i].textContent || '').trim();
+        if (label === 'Creator' || label === '谱师') {
+          var next = dts[i].nextElementSibling;
+          if (next) return next.textContent.trim();
+        }
+      }
+      return '';
+    }
     var el = document.querySelector('.beatmapset-header__details-text--mapper');
     if (el) {
       var mapper = '';
@@ -244,7 +351,7 @@
 
     try {
       ensureFont();
-      var fileContent = await fetchOsuFile(beatmapId);
+      var fileContent = isMirrorSite() ? await fetchOsuFileMirror(beatmapId) : await fetchOsuFile(beatmapId);
       // 竞态保护：等待 fetch 期间可能已导航到其他谱面/模式，丢弃过期结果
       if (lastBeatmapId !== key) return;
 
@@ -346,6 +453,7 @@
       showLoading();
       var storageData = {
         beatmapId: beatmapId,
+        sid: isMirrorSite() ? (getMirrorBeatmap().sid || null) : null,
         parsed: parsedData,
         hoParsed: hoParsed,
         sr: sr, sr_DT: srDT, sr_HT: srHT,

@@ -135,6 +135,14 @@ body {
 }
 .algo-btn:hover { border-color: var(--accent-dim); color: var(--text); }
 .algo-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,0.1); }
+.open-official {
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 5px; color: var(--accent); font-size: 11px;
+  padding: 3px 12px; cursor: pointer; font-family: inherit;
+  transition: all 0.15s; font-weight: 600;
+  width: 100%; margin-bottom: 3px;
+}
+.open-official:hover { border-color: var(--accent); color: #fff; }
 .mod-col {
   background: var(--bg-card); border: 1px solid var(--border);
   border-radius: 7px; padding: 5px 4px;

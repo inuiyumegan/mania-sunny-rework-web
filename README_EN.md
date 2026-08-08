@@ -56,6 +56,26 @@ Popup panel in the top-right corner displays detailed information; persistent ba
 
 ---
 
+## Mirror Site Support
+
+The extension also runs on beatmap pages from the following two mirror sites:
+
+- [osu.ppy.sb](https://osu.ppy.sb)
+- [osu.ri.mk](https://osu.ri.mk)
+
+Opening a mirror-site beatmap page (e.g. `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`) still renders the Sunny SR / PP / tier badge with the same behavior as the official site. The popup additionally shows an **Open in official** button on mirror pages — clicking it opens the same beatmap on `osu.ppy.sh` in a new tab, leaving the current page untouched.
+
+**.osu file download sources** (tried in order):
+
+1. `https://osu.ppy.sh/osu/{beatmapId}` (official)
+2. `https://catboy.best/osu/{beatmapId}` (fallback)
+
+If both sources are unreachable, the mirror page cannot compute and shows an error message (no `.osz` fallback).
+
+**Known limitation:** On mirror pages, IN (Invert) mode recalculation still goes through the official `osu.ppy.sh` source, so IN is unavailable when the official source is unreachable; base NM / DT / HT / HO are unaffected.
+
+---
+
 ## Automatic Update Check
 
 The popup automatically checks GitHub for new releases when opened. If an update is available, the Death Crown icon and the version text in the bottom-right corner show an update notice (e.g. `v0.8.2(1.9.0 new version!!)`); clicking the icon or version text takes you to the [Releases page](https://github.com/inuiyumegan/mania-sunny-rework-web/releases) to download the new version.

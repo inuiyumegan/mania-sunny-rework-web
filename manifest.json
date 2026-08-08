@@ -20,7 +20,9 @@
       "matches": [
         "https://osu.ppy.sh/beatmapsets*",
         "https://osu.ppy.sh/b/*",
-        "https://osu.ppy.sh/beatmaps/*"
+        "https://osu.ppy.sh/beatmaps/*",
+        "https://osu.ppy.sb/*",
+        "https://osu.ri.mk/*"
       ],
       "js": ["src/math-utils.js", "src/osu-parser.js", "src/algorithm.js", "src/daniel-algorithm.js", "src/osu-sr-calculator.js", "src/map-analyzer.js", "content.js"],
       "css": ["content.css"],
@@ -33,12 +35,13 @@
   ],
     "host_permissions": [
         "https://*.ppy.sh/*",
-        "https://api.github.com/*"
+        "https://api.github.com/*",
+        "https://catboy.best/*"
     ],
   "web_accessible_resources": [
     {
       "resources": ["Torus-Regular.otf"],
-      "matches": ["https://osu.ppy.sh/*"]
+      "matches": ["https://osu.ppy.sh/*", "https://osu.ppy.sb/*", "https://osu.ri.mk/*"]
     }
   ]
 }

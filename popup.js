@@ -439,6 +439,8 @@
     var isNewMap = (mapData === null || mapData.beatmapId !== md.beatmapId);
     mapData = md;
     lastBeatmapId = md.beatmapId;
+    var openBtn = $('open-official');
+    if (openBtn) openBtn.style.display = (mapData && mapData.sid) ? '' : 'none';
     _inRequested = false;
     $('map-name').textContent = md.title || ('Beatmap #' + md.beatmapId);
     $('map-tier-line').textContent = md.subTitle || '';
@@ -654,6 +656,13 @@
   loadMapData();
   initAlgoButtons();
   checkUpdate();
+
+  var openBtn = $('open-official');
+  if (openBtn) openBtn.addEventListener('click', function () {
+    if (mapData && mapData.sid && mapData.beatmapId) {
+      chrome.tabs.create({ url: 'https://osu.ppy.sh/beatmapsets/' + mapData.sid + '#mania/' + mapData.beatmapId });
+    }
+  });
 
   function initMods() {
     activeMods = { SV1: true };
