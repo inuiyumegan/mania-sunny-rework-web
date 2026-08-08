@@ -453,7 +453,6 @@
       showLoading();
       var storageData = {
         beatmapId: beatmapId,
-        sid: isMirrorSite() ? (getMirrorBeatmap().sid || null) : null,
         parsed: parsedData,
         hoParsed: hoParsed,
         sr: sr, sr_DT: srDT, sr_HT: srHT,

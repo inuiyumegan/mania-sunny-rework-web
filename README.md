@@ -61,7 +61,7 @@
 - [osu.ppy.sb](https://osu.ppy.sb)
 - [osu.ri.mk](https://osu.ri.mk)
 
-打开镜像站谱面页（如 `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`）后，右下角仍会显示 Sunny SR / PP / 段位 badge，功能与官网一致。Popup 在镜像页会额外显示「在官网打开」按钮，点击后在新标签页打开 `osu.ppy.sh` 上同一张谱面，当前页保持不变。
+打开镜像站谱面页（如 `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`）后，右下角仍会显示 Sunny SR / PP / 段位 badge，功能与官网一致。
 
 **.osu 文件下载源**（按顺序尝试）：
 

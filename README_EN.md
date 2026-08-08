@@ -63,7 +63,7 @@ The extension also runs on beatmap pages from the following two mirror sites:
 - [osu.ppy.sb](https://osu.ppy.sb)
 - [osu.ri.mk](https://osu.ri.mk)
 
-Opening a mirror-site beatmap page (e.g. `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`) still renders the Sunny SR / PP / tier badge with the same behavior as the official site. The popup additionally shows an **Open in official** button on mirror pages — clicking it opens the same beatmap on `osu.ppy.sh` in a new tab, leaving the current page untouched.
+Opening a mirror-site beatmap page (e.g. `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`) still renders the Sunny SR / PP / tier badge with the same behavior as the official site.
 
 **.osu file download sources** (tried in order):
 
