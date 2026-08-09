@@ -29,16 +29,19 @@
     if (!Array.isArray(data) || data.length < 5) return null;
     var set = data[4];
     if (!set || typeof set !== 'object' || set.beatmaps == null || set.id == null) return null;
-    var sid = data[set.id];
+    var sid = (typeof data[set.id] === 'number' || typeof data[set.id] === 'string') ? data[set.id] : null;
+    if (sid == null) return null;
     var idxArr = data[set.beatmaps];
     if (!Array.isArray(idxArr)) return null;
     var beatmaps = [];
     for (var i = 0; i < idxArr.length; i++) {
       var b = data[idxArr[i]];
       if (!b || typeof b !== 'object') continue;
+      var bid = (typeof data[b.id] === 'number' || typeof data[b.id] === 'string') ? String(data[b.id]) : null;
+      if (bid == null) continue;
       beatmaps.push({
-        id: b.id != null ? String(data[b.id]) : null,
-        md5: b.md5 != null ? String(data[b.md5]) : null,
+        id: bid,
+        md5: (typeof data[b.md5] === 'number' || typeof data[b.md5] === 'string') ? String(data[b.md5]) : null,
         version: b.version != null ? String(data[b.version]) : null
       });
     }
@@ -513,6 +516,7 @@
   var _pollTimer = null;
 
   function onUrlChanged() {
+    _mirrorNuxtCache = null;
     checkAndRun();
   }
 

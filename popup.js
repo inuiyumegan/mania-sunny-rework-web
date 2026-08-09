@@ -401,7 +401,7 @@
           // content script 不可达：扩展已重载或页面过期，
           // 当前显示的数据可能不是本页谱面
           chrome.tabs.get(tabs[0].id, function (tab) {
-            if (tab && tab.url && /osu\.ppy\.sh\/(beatmapsets|b\/|beatmaps)\//.test(tab.url)) {
+            if (tab && tab.url && /osu\.ppy\.(?:sh\/(?:beatmapsets|b\/|beatmaps)|sb\/beatmapset|ri\.mk\/beatmapset)\//.test(tab.url)) {
               $('status').textContent = 'Page expired, refresh to update';
             }
           });
