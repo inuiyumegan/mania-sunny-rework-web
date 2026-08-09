@@ -54,23 +54,21 @@
 
 ---
 
-## 镜像站支持
+## 私服支持
 
-扩展同时支持在以下两个镜像站的谱面页运行：
+扩展同时支持在以下两个私服网站的谱面页运行：
 
 - [osu.ppy.sb](https://osu.ppy.sb)
 - [osu.ri.mk](https://osu.ri.mk)
 
-打开镜像站谱面页（如 `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`）后，右下角仍会显示 Sunny SR / PP / 段位 badge，功能与官网一致。
+打开谱面页（如 `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`）后，右下角仍会显示 Sunny SR / PP / 段位 badge，功能与官网一致。
 
 **.osu 文件下载源**（按顺序尝试）：
 
 1. `https://osu.ppy.sh/osu/{beatmapId}`（官方源）
 2. `https://catboy.best/osu/{beatmapId}`（备用源）
 
-两个源都不可达时，镜像页将无法计算并显示错误提示（不做 .osz 兜底）。
-
-**已知限制：** 镜像页上 IN（反键）模式的重算仍走官方 `osu.ppy.sh` 源，因此当官方源不可达时 IN 模式不可用；基础 NM / DT / HT / HO 不受影响。
+**已知限制：** IN（反键）模式的重算仍走官方 `osu.ppy.sh` 源，因此当官方源不可达时 IN 模式不可用；基础 NM / DT / HT / HO 不受影响。
 
 ---
 

@@ -56,23 +56,21 @@ Popup panel in the top-right corner displays detailed information; persistent ba
 
 ---
 
-## Mirror Site Support
+## Private Server Support
 
-The extension also runs on beatmap pages from the following two mirror sites:
+The extension also runs on beatmap pages from the following two private servers:
 
 - [osu.ppy.sb](https://osu.ppy.sb)
 - [osu.ri.mk](https://osu.ri.mk)
 
-Opening a mirror-site beatmap page (e.g. `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`) still renders the Sunny SR / PP / tier badge with the same behavior as the official site.
+Opening a beatmap page (e.g. `https://osu.ppy.sb/beatmapsets/xxx#mania/xxx`) still renders the Sunny SR / PP / tier badge with the same behavior as the official site.
 
 **.osu file download sources** (tried in order):
 
 1. `https://osu.ppy.sh/osu/{beatmapId}` (official)
 2. `https://catboy.best/osu/{beatmapId}` (fallback)
 
-If both sources are unreachable, the mirror page cannot compute and shows an error message (no `.osz` fallback).
-
-**Known limitation:** On mirror pages, IN (Invert) mode recalculation still goes through the official `osu.ppy.sh` source, so IN is unavailable when the official source is unreachable; base NM / DT / HT / HO are unaffected.
+**Known limitation:** IN (Invert) mode recalculation still goes through the official `osu.ppy.sh` source, so IN is unavailable when the official source is unreachable; base NM / DT / HT / HO are unaffected.
 
 ---
 
